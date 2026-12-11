@@ -1,0 +1,99 @@
+# Builds an Android APK and puts it on GitHub Releases (no account other than GitHub is needed).
+# Signing: if the repository has the Secrets ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS
+# (/ ANDROID_KEY_PASSWORD), that key is used, so each new APK installs over the previous one.
+# Otherwise a new key is made inside this run and thrown away at the end: it is never stored, uploaded or printed
+# (this repository is public, so its logs and files are public too). Such an APK installs fine, but the next one
+# cannot be installed over it (uninstall the old one first). See STORE_CHECKLIST.md.
+name: Android APK
+
+# Runs only when asked: the tool's 「APK を作る」 pushes a tag build-apk-<time> at the published commit,
+# or press "Run workflow" on this workflow's Actions page. Publishing (a push to main) does not start it.
+on:
+  push:
+    tags: ["build-apk-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install
+        run: npm install --no-audit --no-fund
+
+      - name: Make the android project (expo prebuild)
+        run: npx expo prebuild --platform android --no-install
+        env:
+          CI: "1"
+
+      - name: Signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          KS="$RUNNER_TEMP/release.keystore"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KS"
+            {
+              echo "APP_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+              echo "APP_KEY_ALIAS=$KEY_ALIAS"
+              echo "APP_KEY_PASSWORD=${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+              echo "SIGNING=secrets"
+            } >> "$GITHUB_ENV"
+          else
+            PASS="$(openssl rand -hex 24)"
+            echo "::add-mask::$PASS"
+            keytool -genkeypair -noprompt -storetype PKCS12 -keystore "$KS" -storepass "$PASS" -keypass "$PASS" \
+              -alias app -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=$OWNER"
+            {
+              echo "APP_KEYSTORE_PASSWORD=$PASS"
+              echo "APP_KEY_ALIAS=app"
+              echo "APP_KEY_PASSWORD=$PASS"
+              echo "SIGNING=temporary"
+            } >> "$GITHUB_ENV"
+          fi
+          echo "APP_KEYSTORE_FILE=$KS" >> "$GITHUB_ENV"
+
+      - name: Build the APK (gradle assembleRelease)
+        working-directory: android
+        # arm64-v8a covers almost every phone in use and keeps the build short.
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
+
+      - name: Put the APK on GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO_NAME: ${{ github.event.repository.name }}
+        run: |
+          set -euo pipefail
+          rm -f "$RUNNER_TEMP/release.keystore"
+          TAG="apk-$GITHUB_RUN_NUMBER"
+          FILE="$REPO_NAME-$GITHUB_RUN_NUMBER.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$FILE"
+          if [ "$SIGNING" = "secrets" ]; then
+            NOTE="Signed with the key in this repository's Secrets: installs over earlier APKs signed with the same key."
+          else
+            NOTE="Test build signed with a one-time key: to install a newer APK, uninstall this one first. On Android, allow installing apps from your browser (unknown sources) when asked."
+          fi
+          gh release create "$TAG" "$FILE" --target "$GITHUB_SHA" --title "Android APK #$GITHUB_RUN_NUMBER" --notes "$NOTE" --latest

@@ -1,0 +1,8 @@
+{
+  "_note": "App Store Connect の値（秘密ではありません）。STORE_CHECKLIST.md の 3・4 を見て、GitHub の画面でこのファイルを直してください。API キーの .p8 ファイルの中身は、ここではなく Secrets の ASC_API_KEY_P8 に入れます。",
+  "ascAppId": "",
+  "appleTeamId": "",
+  "appleTeamType": "INDIVIDUAL",
+  "ascApiKeyId": "",
+  "ascApiKeyIssuerId": ""
+}

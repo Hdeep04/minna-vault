@@ -1,0 +1,68 @@
+# Builds the iOS app with EAS Build and sends it to App Store Connect (TestFlight) with EAS Submit.
+# Needs (see STORE_CHECKLIST.md): the Secrets EXPO_TOKEN and ASC_API_KEY_P8 (the .p8 file's text), and the values in
+# store/apple.json. Without them this workflow stops without doing anything.
+name: iOS build and submit (EAS)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check the Secrets and store/apple.json
+        id: check
+        run: |
+          missing=""
+          [ -n "$EXPO_TOKEN" ] || missing="$missing EXPO_TOKEN"
+          [ -n "$ASC_API_KEY_P8" ] || missing="$missing ASC_API_KEY_P8"
+          for k in ascAppId appleTeamId ascApiKeyId ascApiKeyIssuerId; do
+            [ -n "$(jq -r --arg k "$k" '.[$k] // ""' store/apple.json)" ] || missing="$missing store/apple.json:$k"
+          done
+          if [ -n "$missing" ]; then
+            echo "::notice title=Not ready yet::Nothing was built. Missing:$missing (see STORE_CHECKLIST.md)"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.check.outputs.ready == 'true'
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - if: steps.check.outputs.ready == 'true'
+        name: Install
+        run: npm install --no-audit --no-fund
+
+      - if: steps.check.outputs.ready == 'true'
+        name: App Store Connect API key and submit settings
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$ASC_API_KEY_P8" > asc-api-key.p8
+          A=store/apple.json
+          jq --slurpfile a "$A" '.submit.production.ios += {ascAppId: $a[0].ascAppId, appleTeamId: $a[0].appleTeamId, ascApiKeyId: $a[0].ascApiKeyId, ascApiKeyIssuerId: $a[0].ascApiKeyIssuerId}' eas.json > eas.tmp && mv eas.tmp eas.json
+          {
+            echo "EXPO_ASC_API_KEY_PATH=$PWD/asc-api-key.p8"
+            echo "EXPO_ASC_KEY_ID=$(jq -r .ascApiKeyId "$A")"
+            echo "EXPO_ASC_ISSUER_ID=$(jq -r .ascApiKeyIssuerId "$A")"
+            echo "EXPO_APPLE_TEAM_ID=$(jq -r .appleTeamId "$A")"
+            echo "EXPO_APPLE_TEAM_TYPE=$(jq -r '.appleTeamType // "INDIVIDUAL"' "$A")"
+          } >> "$GITHUB_ENV"
+
+      - if: steps.check.outputs.ready == 'true'
+        name: Link the EAS project (creates it on the first run)
+        run: npx --yes eas-cli@27.11.0 init --non-interactive --force
+
+      - if: steps.check.outputs.ready == 'true'
+        name: Build and submit
+        run: npx --yes eas-cli@27.11.0 build --platform ios --profile production --non-interactive --auto-submit --no-wait

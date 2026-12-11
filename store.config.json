@@ -1,0 +1,51 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "copyright": "2026 Hdeep04",
+    "categories": [
+      "UTILITIES",
+      "FINANCE"
+    ],
+    "info": {
+      "ja": {
+        "title": "Minna Vault",
+        "subtitle": "投票で可決したときだけ支払う積立金",
+        "description": "Minna Vault は、マンションの修繕積立金を「理事だけでは使えない」仕組みをスマホの中で体験できるアプリです。お金は住民投票で可決したときだけ、金庫から業者へ自動で支払われます。\n\n登場人物は理事1人、住民A・B・C、業者「ひだまり修繕サービス」です。すべて架空の人物と会社で、実際の送金や決済は行いません。画面上部で、今だれとして操作するかを切り替えられます。\n\n主な機能\n・住民は「積立金を支払う」ボタンで、1回¥10,000を金庫に入金できます（最初は残高¥0の空の金庫から始まります）\n・理事は件名・金額・支払先を入れて支出を提案できます。よくある修繕のひな形も選べます。理事は投票できず、お金を直接動かすボタンもありません\n・提案はいくつでも出せます。投票中の金額は「確保中」になり、使える額を超える提案は「残高が足りません」と表示されて出せません\n・投票は1住民1票です。賛成2票で自動的に支払われ、反対2票で否決されて確保が解除されます\n・金庫は「残高・確保中・提案に使える額」の3つの数字でいつでも確認できます\n・投票バーで票数がひと目でわかり、可決すると「🎉 支払い完了」の演出が出ます\n・業者の画面では、受け取った支払いの合計と件数を確認できます\n\n記録のしくみ\n・入金・提案・投票・支払いの履歴が新しい順に並びます\n・各記録には「#0001」からの連番と、前の記録とつながった記録コードが付きます\n・「記録をチェック」ボタンで全記録のつながりを確かめ、問題がなければ「✅ 改ざんなし」と表示されます\n・「最初からやり直す」ボタンで、確認のあとに金庫・提案・履歴を空に戻せます\n\n日本語と英語の切り替えに対応しています。管理組合の仕組みを説明したい方、住民投票と透明な会計の考え方を学びたい方におすすめです。",
+        "keywords": [
+          "修繕積立金",
+          "マンション",
+          "管理組合",
+          "住民投票",
+          "理事会",
+          "透明性",
+          "記録チェック"
+        ],
+        "promoText": "理事だけでは積立金を使えない。住民の賛成2票で自動支払い、反対2票で否決。履歴は連番と記録コードでつながり、「記録をチェック」で改ざんがないか確かめられます。",
+        "marketingUrl": "https://hdeep04.github.io/minna-vault/",
+        "supportUrl": "https://github.com/Hdeep04/minna-vault/issues",
+        "privacyPolicyUrl": "https://hdeep04.github.io/minna-vault/privacy.html#ja"
+      },
+      "en-US": {
+        "title": "Minna Vault",
+        "subtitle": "Resident-voted repair fund",
+        "description": "Minna Vault shows how a building's repair fund can work when the board cannot spend it alone. Money leaves the shared vault only after residents vote yes, and then it is paid to the contractor automatically.\n\nThe cast is one board member, Residents A, B and C, and a contractor called Hidamari Repair Service. Everyone is fictional and no real money is moved. Use the switcher at the top to choose who you are acting as.\n\nWhat you can do\n- Residents pay ¥10,000 at a time into the fund. The vault starts empty at ¥0.\n- The board proposes a payment with a title, an amount and a payee, or picks a common repair as a starting point. The board cannot vote and has no button for sending money.\n- Several proposals can be open at once. Money for proposals under vote is put on hold, and a proposal larger than the free amount is blocked with a \"Not enough money\" message.\n- Each resident gets one vote. Two yes votes pay the contractor automatically. Two no votes reject the proposal and release the hold.\n- The vault always shows three numbers: balance, on hold, and free to propose.\n- A vote bar shows the count, and a \"Payment done\" celebration appears when a proposal passes.\n- The vendor view shows the total received and the number of jobs.\n\nA history you can check\n- Deposits, proposals, votes and payments are listed newest first.\n- Each record has a number starting at #0001 and a code linked to the record before it.\n- Tap \"Check records\" to confirm that every record is still linked. If they are, the app shows \"Not changed\".\n- \"Start over\" empties the vault, proposals and history after you confirm.\n\nThe app is available in Japanese and English. It is a good fit for anyone who wants to explain or explore how resident voting and transparent bookkeeping can protect a shared fund.",
+        "keywords": [
+          "repair fund",
+          "condo",
+          "HOA",
+          "residents",
+          "voting",
+          "board",
+          "transparency",
+          "ledger",
+          "hash chain",
+          "simulation"
+        ],
+        "promoText": "The board can't spend the repair fund alone. Two yes votes pay the contractor automatically, two no votes reject. Every record is numbered, linked and easy to check.",
+        "marketingUrl": "https://hdeep04.github.io/minna-vault/",
+        "supportUrl": "https://github.com/Hdeep04/minna-vault/issues",
+        "privacyPolicyUrl": "https://hdeep04.github.io/minna-vault/privacy.html#en"
+      }
+    }
+  }
+}

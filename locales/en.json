@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Minna Vault"
+  },
+  "android": {
+    "app_name": "Minna Vault"
+  }
+}
